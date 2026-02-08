@@ -1,0 +1,123 @@
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      - POSTGRES_USER=airflow
+      - POSTGRES_PASSWORD=airflow
+      - POSTGRES_DB=airflow
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:latest
+
+  airflow-webserver:
+    image: apache/airflow:2.9.0
+    restart: always
+    depends_on:
+      - postgres
+      - redis
+    command: webserver
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=CeleryExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
+      - AIRFLOW__CELERY__BROKER_URL=redis://redis:6379/0
+      - AIRFLOW__CELERY__RESULT_BACKEND=db+postgresql://airflow:airflow@postgres/airflow
+      - AIRFLOW__WEBSERVER__SECRET_KEY=mysecretkey123
+      - USD_TO_THB=35
+      - REPORT_EMAIL=ipuwadon@gmail.com
+      - AIRFLOW__SMTP__SMTP_HOST=smtp.gmail.com
+      - AIRFLOW__SMTP__SMTP_PORT=587
+      - AIRFLOW__SMTP__SMTP_USER=ipuwadon@gmail.com
+      - AIRFLOW__SMTP__SMTP_PASSWORD=gldrytorqzegobjq
+      - AIRFLOW__SMTP__SMTP_MAIL_FROM=ipuwadon@gmail.com
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
+
+  airflow-scheduler:
+    image: apache/airflow:2.9.0
+    restart: always
+    depends_on:
+      - airflow-webserver
+      - postgres
+      - redis
+    command: scheduler
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=CeleryExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
+      - AIRFLOW__CELERY__BROKER_URL=redis://redis:6379/0
+      - AIRFLOW__CELERY__RESULT_BACKEND=db+postgresql://airflow:airflow@postgres/airflow
+      - AIRFLOW__WEBSERVER__SECRET_KEY=mysecretkey123
+      - USD_TO_THB=35
+      - REPORT_EMAIL=ipuwadon@gmail.com
+      - AIRFLOW__SMTP__SMTP_HOST=smtp.gmail.com
+      - AIRFLOW__SMTP__SMTP_PORT=587
+      - AIRFLOW__SMTP__SMTP_USER=ipuwadon@gmail.com
+      - AIRFLOW__SMTP__SMTP_PASSWORD=gldrytorqzegobjq
+      - AIRFLOW__SMTP__SMTP_MAIL_FROM=ipuwadon@gmail.com
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
+
+  airflow-worker:
+    image: apache/airflow:2.9.0
+    restart: always
+    depends_on:
+      - postgres
+      - redis
+    command: celery worker
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=CeleryExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
+      - AIRFLOW__CELERY__BROKER_URL=redis://redis:6379/0
+      - AIRFLOW__CELERY__RESULT_BACKEND=db+postgresql://airflow:airflow@postgres/airflow
+      - AIRFLOW__WEBSERVER__SECRET_KEY=mysecretkey123
+      - USD_TO_THB=35
+      - REPORT_EMAIL=ipuwadon@gmail.com
+      - AIRFLOW__SMTP__SMTP_HOST=smtp.gmail.com
+      - AIRFLOW__SMTP__SMTP_PORT=587
+      - AIRFLOW__SMTP__SMTP_USER=ipuwadon@gmail.com
+      - AIRFLOW__SMTP__SMTP_PASSWORD=gldrytorqzegobjq
+      - AIRFLOW__SMTP__SMTP_MAIL_FROM=ipuwadon@gmail.com
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
+
+  airflow-triggerer:
+    image: apache/airflow:2.9.0
+    restart: always
+    depends_on:
+      - postgres
+      - redis
+    command: triggerer
+    environment:
+      - AIRFLOW__CORE__EXECUTOR=CeleryExecutor
+      - AIRFLOW__DATABASE__SQL_ALCHEMY_CONN=postgresql+psycopg2://airflow:airflow@postgres/airflow
+      - AIRFLOW__CELERY__BROKER_URL=redis://redis:6379/0
+      - AIRFLOW__CELERY__RESULT_BACKEND=db+postgresql://airflow:airflow@postgres/airflow
+      - AIRFLOW__WEBSERVER__SECRET_KEY=mysecretkey123
+      - USD_TO_THB=35
+      - REPORT_EMAIL=ipuwadon@gmail.com
+      - AIRFLOW__SMTP__SMTP_HOST=smtp.gmail.com
+      - AIRFLOW__SMTP__SMTP_PORT=587
+      - AIRFLOW__SMTP__SMTP_USER=ipuwadon@gmail.com
+      - AIRFLOW__SMTP__SMTP_PASSWORD=gldrytorqzegobjq
+      - AIRFLOW__SMTP__SMTP_MAIL_FROM=ipuwadon@gmail.com
+    volumes:
+      - ./dags:/opt/airflow/dags
+      - ./data:/opt/airflow/data
+    
+  myservices:
+    build: ../myservices
+    container_name: myservices
+    ports:
+      - "8000:8000"
+    environment:
+      - GOLD_API_KEY=goldapi-bjhc1smldeeo4g-io
+    restart: always
+
+volumes:
+  postgres_data:
